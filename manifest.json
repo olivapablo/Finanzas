@@ -1,13 +1,13 @@
 {
-  "name": "Dashboard Financiero Personal",
+  "name": "Finanzas 2.0",
   "short_name": "Finanzas",
-  "description": "Gestiona tus finanzas semanales de forma inteligente",
+  "description": "Gestión financiera personal privada y offline",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#0F172A",
-  "orientation": "portrait",
+  "background_color": "#07070A",
+  "theme_color": "#07070A",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon-192.png",

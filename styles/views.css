@@ -1,0 +1,1249 @@
+/* =========================================================
+   VISTAS — Luminous Dark Glass · Emerald · Premium Fintech
+   ========================================================= */
+
+.view-section {
+  animation: viewFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-section[hidden] {
+  display: none;
+}
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes amountPulse {
+  0%   { opacity: 0.65; transform: scale(0.985); }
+  55%  { opacity: 1;    transform: scale(1.02); }
+  100% { opacity: 1;    transform: scale(1); }
+}
+
+@keyframes currencySwitchFade {
+  from { opacity: 0.45; transform: translateY(4px); }
+  to   { opacity: 1;    transform: translateY(0); }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.is-amount-updated {
+  animation: amountPulse 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.is-currency-switching .view-section:not([hidden]) {
+  animation: currencySwitchFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-stagger-1 { animation: cardReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both; }
+.reveal-stagger-2 { animation: cardReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+.reveal-stagger-3 { animation: cardReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both; }
+.reveal-stagger-4 { animation: cardReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+
+/* Banner de confirmación inmediata */
+.toast-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  box-shadow: var(--specular-top), 0 8px 24px rgba(34, 224, 107, 0.14);
+  color: var(--emerald-light);
+  font-size: 0.84rem;
+  font-weight: 600;
+  animation: toastSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-confirm-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #05130A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Identidad de marca por billetera (colores propios sutiles sobre glass oscuro) */
+[data-wallet="mercado_pago"] { --wallet-accent: var(--wallet-mp); }
+[data-wallet="lemon_cash"]   { --wallet-accent: var(--wallet-lemon); }
+[data-wallet="cocos"]        { --wallet-accent: var(--wallet-cocos); }
+[data-wallet="uala"]         { --wallet-accent: var(--wallet-uala); }
+[data-wallet="astropay"]     { --wallet-accent: var(--wallet-astropay); }
+[data-wallet="claro_pay"]    { --wallet-accent: var(--wallet-claro); }
+[data-wallet="naranja_x"]    { --wallet-accent: var(--wallet-naranja); }
+
+/* Decimales atenuados estilo Fintech Premium */
+.split-amount-cents {
+  opacity: 0.48;
+  font-weight: 500;
+  font-size: 0.58em;
+  vertical-align: 0.12em;
+}
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+
+/* ---- Hero principal ---- */
+.home-hero {
+  position: relative;
+  padding: 0.5rem 0 1.6rem;
+}
+
+/* Halo ambiental Emerald detrás del hero */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  left: -8%;
+  top: 10%;
+  width: min(400px, 90vw);
+  height: 180px;
+  background: radial-gradient(ellipse at center,
+    rgba(34, 224, 107, 0.1) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald-glow-strong);
+  flex-shrink: 0;
+}
+
+.hero-amount {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 9.5vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  margin: 0.5rem 0 0.85rem;
+  color: var(--text);
+}
+
+.hero-subline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  padding: 0.44rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: rgba(26, 26, 33, 0.85);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top);
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.hero-subline strong {
+  color: var(--emerald-light);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-sub-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+/* ---- Tarjeta de balance estilo fintech (inspiración FreeDom Bank) ---- */
+.balance-fintech-card {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.3rem;
+  border-radius: var(--radius-xl);
+  background: var(--hero-card-grad);
+  border: 1px solid var(--emerald-border);
+  box-shadow: var(--specular-strong), var(--shadow-emerald);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.balance-fintech-card::before {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(34, 224, 107, 0.16) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.balance-fintech-card::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  bottom: -30px;
+  width: 240px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    rgba(34, 224, 107, 0.07) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.bfc-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.02em;
+}
+
+.bfc-amount {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 8.5vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.0;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.bfc-breakdown {
+  display: flex;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.bfc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.bfc-item-label {
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  font-weight: 500;
+}
+
+.bfc-item-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bfc-item-value.is-emerald {
+  color: var(--emerald-light);
+}
+
+/* ---- Fila de acciones rápidas (Transfer / Expense style) ---- */
+.fintech-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.55rem;
+  flex-wrap: wrap;
+}
+
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.36rem 1rem 0.36rem 0.38rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-bounce),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.action-pill:hover {
+  border-color: var(--border-medium);
+  background: var(--surface-3);
+  transform: translateY(-1px);
+}
+
+.action-pill:active {
+  transform: scale(0.97);
+}
+
+.action-pill-primary {
+  border-color: var(--emerald-border);
+  background: linear-gradient(
+    135deg,
+    rgba(34, 224, 107, 0.16) 0%,
+    rgba(34, 224, 107, 0.07) 100%
+  );
+  box-shadow: var(--specular-top), var(--shadow-emerald);
+}
+
+.action-pill-primary:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 224, 107, 0.24) 0%,
+    rgba(34, 224, 107, 0.12) 100%
+  );
+  border-color: var(--emerald);
+  box-shadow: var(--specular-top), 0 8px 28px rgba(34, 224, 107, 0.34);
+}
+
+.action-pill-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.action-pill-icon.is-emerald {
+  background: var(--emerald);
+  color: #05130A;
+  box-shadow: 0 4px 14px rgba(34, 224, 107, 0.4);
+}
+
+.action-pill-icon.is-lavender {
+  background: var(--lavender-soft);
+  color: var(--lavender);
+  border: 1px solid var(--lavender-border);
+  box-shadow: 0 4px 14px var(--lavender-glow);
+}
+
+.action-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top);
+  color: var(--text-muted);
+  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-bounce);
+}
+
+.action-icon-btn:hover {
+  color: var(--emerald-light);
+  border-color: var(--emerald-border);
+  transform: translateY(-1px);
+}
+
+/* ---- Strip horizontal de billeteras (Inicio) ---- */
+.strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.strip-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wallet-cards-strip {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.5rem;
+  scrollbar-width: none;
+  /* Permite deslizar tocando */
+  -webkit-overflow-scrolling: touch;
+}
+
+.wallet-cards-strip::-webkit-scrollbar { display: none; }
+
+/* Tarjeta mini de billetera */
+.mini-wallet-card {
+  position: relative;
+  min-width: 210px;
+  padding: 1.05rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    90% 80% at 95% 5%,
+    color-mix(in srgb, var(--wallet-accent, var(--emerald)) 15%, transparent) 0%,
+    transparent 62%
+  ), var(--glass-surface-2);
+  border: 1px solid color-mix(in srgb, var(--wallet-accent, var(--border-subtle)) 26%, rgba(245, 245, 247, 0.08));
+  box-shadow: var(--specular-top), var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.05rem;
+  text-align: left;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition:
+    transform var(--transition-bounce),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.mini-wallet-card::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--wallet-accent, transparent) 55%, transparent) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.mini-wallet-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--wallet-accent, var(--border-medium)) 48%, rgba(245, 245, 247, 0.14));
+  box-shadow: var(--specular-top), 0 18px 44px rgba(0, 0, 0, 0.52);
+}
+
+.mini-wallet-card:active {
+  transform: scale(0.98);
+}
+
+.mini-wallet-card.is-emerald-vault {
+  background: var(--emerald-card-grad);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #031209;
+  box-shadow: 0 16px 44px rgba(34, 224, 107, 0.3);
+}
+
+.mini-wallet-card.is-emerald-vault::before {
+  display: none;
+}
+
+.mini-wallet-card.is-emerald-vault:hover {
+  box-shadow: 0 22px 56px rgba(34, 224, 107, 0.4);
+}
+
+.mini-wallet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mini-wallet-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.mini-wallet-logo {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--raised);
+  border: 1px solid color-mix(in srgb, var(--wallet-accent, var(--border-subtle)) 36%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--wallet-accent, transparent) 18%, transparent);
+  flex-shrink: 0;
+}
+
+.mini-wallet-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mini-wallet-card.is-emerald-vault .mini-wallet-logo {
+  background: #07150C;
+  border-color: rgba(255, 107, 0, 0.38);
+}
+
+.mini-wallet-rule {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.18rem 0.54rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--wallet-accent, #FFFFFF) 14%, rgba(255, 255, 255, 0.05));
+  color: color-mix(in srgb, var(--wallet-accent, #F5F5F7) 70%, #F5F5F7);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.mini-wallet-card.is-emerald-vault .mini-wallet-rule {
+  background: rgba(3, 18, 9, 0.18);
+  color: #031209;
+}
+
+.mini-wallet-label {
+  font-size: 0.7rem;
+  opacity: 0.72;
+  margin-bottom: 0.18rem;
+}
+
+.mini-wallet-balance {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Barra Horizonte de distribución ---- */
+.horizon-bar-wrap {
+  margin-bottom: 1.5rem;
+}
+
+.horizon-bar-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.65rem;
+}
+
+.horizon-bar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.horizon-segment-percent {
+  background: var(--lavender);
+  opacity: 0.75;
+  border-radius: var(--radius-pill);
+  transition: width var(--transition-smooth);
+}
+
+.horizon-segment-claro {
+  background: rgba(245, 245, 247, 0.65);
+  border-radius: var(--radius-pill);
+  transition: width var(--transition-smooth);
+}
+
+.horizon-segment-saving {
+  background: linear-gradient(90deg, var(--emerald) 0%, var(--emerald-light) 100%);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 12px rgba(34, 224, 107, 0.4);
+  transition: width var(--transition-smooth);
+  flex: 1;
+}
+
+.horizon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+}
+
+/* ---- Panel de movimientos recientes ---- */
+.transactions-sheet {
+  background: var(--glass-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top), var(--shadow-glass);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.3rem;
+}
+
+.editorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0.1rem;
+}
+
+.editorial-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ledger-list { list-style: none; }
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.ledger-row:hover { background: rgba(255, 255, 255, 0.025); }
+.ledger-row:last-child { border-bottom: none; }
+
+.ledger-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+/* Icono circular de movimiento (inspirado en Redlio Designs) */
+.tx-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.tx-icon.is-income {
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-light);
+}
+
+.tx-icon.is-expense {
+  background: var(--lavender-soft);
+  border: 1px solid var(--lavender-border);
+  color: var(--lavender);
+}
+
+.tx-icon.is-saving {
+  background: rgba(34, 224, 107, 0.1);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald);
+}
+
+.tx-icon.is-adjustment {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+}
+
+.ledger-row-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-row-meta {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.tx-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  letter-spacing: -0.015em;
+}
+
+.tx-amount.is-income { color: var(--emerald-light); }
+.tx-amount.is-expense { color: var(--lavender); }
+.tx-amount.is-neutral { color: var(--text); }
+
+/* =========================================================
+   CUENTAS
+   ========================================================= */
+.accounts-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.2rem;
+}
+
+@media (min-width: 768px) {
+  .accounts-layout {
+    grid-template-columns: 265px 1fr;
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+
+/* Selector lateral de billeteras */
+.wallet-selector {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  scrollbar-width: none;
+}
+.wallet-selector::-webkit-scrollbar { display: none; }
+
+@media (min-width: 768px) {
+  .wallet-selector {
+    flex-direction: column;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+}
+
+.wallet-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.78rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  text-align: left;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-bounce),
+    box-shadow var(--transition-fast);
+}
+
+.wallet-tab:hover {
+  background: var(--surface-2);
+  border-color: var(--border-medium);
+  transform: translateX(2px);
+}
+
+@media (max-width: 767px) {
+  .wallet-tab:hover { transform: translateY(-1px); }
+}
+
+.wallet-tab[aria-selected="true"] {
+  background: radial-gradient(
+    90% 100% at 0% 50%,
+    color-mix(in srgb, var(--wallet-accent, var(--emerald)) 12%, transparent) 0%,
+    transparent 65%
+  ), var(--glass-surface-2);
+  border-color: color-mix(in srgb, var(--wallet-accent, var(--emerald)) 40%, rgba(245, 245, 247, 0.12));
+  box-shadow: var(--specular-top), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Punto activo en el tab seleccionado */
+.wallet-tab[aria-selected="true"]::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 58%;
+  border-radius: 0 3px 3px 0;
+  background: var(--wallet-accent, var(--emerald));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--wallet-accent, var(--emerald)) 55%, transparent);
+}
+
+@media (max-width: 767px) {
+  .wallet-tab[aria-selected="true"]::before {
+    left: 22%;
+    top: auto;
+    bottom: -1px;
+    transform: none;
+    width: 56%;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+}
+
+/* Tarjeta hero de cuenta activa */
+.account-hero-card {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: var(--radius-xl);
+  background: radial-gradient(
+    85% 85% at 92% 12%,
+    color-mix(in srgb, var(--wallet-accent, var(--lavender)) 16%, transparent) 0%,
+    transparent 58%
+  ), var(--glass-surface-2);
+  border: 1px solid color-mix(in srgb, var(--wallet-accent, var(--border-medium)) 32%, rgba(245, 245, 247, 0.12));
+  box-shadow: var(--specular-strong), var(--shadow-card);
+  margin-bottom: 1.15rem;
+  overflow: hidden;
+}
+
+.account-hero-card::before {
+  content: '';
+  position: absolute;
+  right: -50px;
+  top: -50px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--wallet-accent, var(--lavender)) 11%, transparent) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.account-hero-card.is-emerald-vault {
+  background: var(--emerald-card-grad);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #031209;
+  box-shadow: 0 18px 48px rgba(34, 224, 107, 0.3);
+}
+
+.account-hero-card.is-emerald-vault::before {
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0.14) 0%,
+    transparent 65%
+  );
+}
+
+.account-hero-muted {
+  color: var(--text-muted);
+}
+
+.account-hero-card.is-emerald-vault .account-hero-muted {
+  color: rgba(3, 18, 9, 0.68);
+}
+
+.account-hero-amount {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 7vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.0;
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Métricas de cuenta */
+.account-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(13, 13, 18, 0.72);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top);
+}
+
+.metric-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.metric-value.is-lavender { color: var(--lavender); }
+.metric-value.is-emerald  { color: var(--emerald-light); }
+
+/* Caja de referencia/configuración */
+.ref-box {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(13, 13, 18, 0.72);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top);
+  margin-bottom: 1.1rem;
+}
+
+/* =========================================================
+   HISTORIAL — Analítica premium
+   ========================================================= */
+
+/* Pastillas de filtro */
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.2rem;
+}
+
+.filter-pill-btn {
+  padding: 0.44rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-bounce);
+}
+
+.filter-pill-btn:hover {
+  color: var(--text);
+  border-color: var(--border-medium);
+  transform: translateY(-1px);
+}
+
+.filter-pill-btn[aria-pressed="true"] {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #031209;
+  box-shadow: 0 4px 16px rgba(34, 224, 107, 0.36);
+}
+
+/* Tarjeta de gráfico analítico */
+.analytics-chart-card {
+  background: var(--glass-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top), var(--shadow-glass);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem 1.3rem 1.0rem;
+  margin-bottom: 1.2rem;
+}
+
+.analytics-chart-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+/* SVG de evolución — onda de tipo Redlio/FreeDom */
+.chart-svg {
+  width: 100%;
+  height: 155px;
+  display: block;
+  overflow: visible;
+}
+
+/* Dos stat cards (Ingresos vs Gastos) */
+.stats-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.stat-card {
+  background: var(--glass-surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.stat-card.is-emerald::before {
+  background: radial-gradient(circle, var(--emerald-soft) 0%, transparent 70%);
+}
+
+.stat-card.is-lavender::before {
+  background: radial-gradient(circle, var(--lavender-soft) 0%, transparent 70%);
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-icon.is-emerald {
+  background: var(--emerald-soft);
+  color: var(--emerald-light);
+  border: 1px solid var(--emerald-border);
+}
+
+.stat-icon.is-lavender {
+  background: var(--lavender-soft);
+  color: var(--lavender);
+  border: 1px solid var(--lavender-border);
+}
+
+.stat-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 0.22rem;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.is-emerald { color: var(--emerald-light); }
+.stat-value.is-lavender { color: var(--lavender); }
+
+/* =========================================================
+   UTILIDADES COMPARTIDAS
+   ========================================================= */
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.inline-panel {
+  margin-bottom: 1.5rem;
+  animation: viewFadeIn var(--transition-smooth);
+}
+
+.inline-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.95rem;
+}
+
+@media (min-width: 560px) {
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+/* Distribución en preview */
+.dist-preview-list {
+  list-style: none;
+  margin: 1rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dist-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.88rem;
+}
+
+.dist-preview-row.is-vault { color: var(--emerald-light); }
+
+/* Toggle de Claro Pay */
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  margin-top: 0.18rem;
+  accent-color: var(--emerald);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+/* Select de filtro */
+.filter-select {
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-medium);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+/* Objetivos de ahorro */
+.goal-progress-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  margin: 0.6rem 0;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--emerald) 0%, var(--emerald-light) 100%);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 10px rgba(34, 224, 107, 0.4);
+  transition: width var(--transition-smooth);
+}
+
+.goal-pct-label {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--emerald-light);
+  line-height: 1;
+}
+
+.stack-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+/* =========================================================
+   RESPONSIVE TABLET / DESKTOP — Etapa 4
+   ========================================================= */
+
+/* Tablet: 768px–1023px — máximo contenido a 680px centrado */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .balance-fintech-card {
+    padding: 2rem 2.5rem;
+  }
+
+  .wallet-cards-strip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .account-hero-card {
+    padding: 2rem 2.5rem;
+  }
+}
+
+/* Desktop: 1024px+ — layout de dos columnas en Inicio */
+@media (min-width: 1024px) {
+  #appMain {
+    max-width: 900px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* En escritorio la tira de wallets muestra las 7 en una fila */
+  .wallet-cards-strip {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.6rem;
+  }
+
+  .mini-wallet-card {
+    padding: 0.9rem 0.5rem;
+  }
+
+  /* Cards de distribución más anchas */
+  .dist-preview-row {
+    font-size: 0.92rem;
+    padding: 0.8rem 0.5rem;
+  }
+
+  /* Formularios en dos columnas en desktop */
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* Tabla de historial más espaciosa */
+  .tx-row {
+    padding: 1rem 1.25rem;
+  }
+}
+
+/* Touch targets mínimos — WCAG 2.5.5 */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  .nav-item,
+  .chip-btn,
+  .currency-btn,
+  .wallet-tab {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .nav-item {
+    padding-block: 0.75rem;
+  }
+}

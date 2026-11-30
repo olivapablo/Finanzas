@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none">
+  <!--
+    Claro Pay — ícono compacto para fondos oscuros.
+    Basado en el logo oficial: círculo con rayos/destello rojo + "Pay" en blanco.
+    Esquema: símbolo de señal/destello estilizado en rojo #DA291C + letras PAY blancas.
+  -->
+
+  <!-- Círculo principal rojo -->
+  <circle cx="36" cy="30" r="16" fill="#DA291C"/>
+
+  <!-- Rayos/destellos internos (señal) en blanco dentro del círculo -->
+  <!-- Rayo izquierdo (arc) -->
+  <path d="M24 24 Q22 30 24 36" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Rayo derecho (arc) -->
+  <path d="M48 24 Q50 30 48 36" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Punto central -->
+  <circle cx="36" cy="30" r="3" fill="white"/>
+
+  <!-- Rayo externo izquierdo -->
+  <path d="M18 20 Q14 30 18 40" stroke="#DA291C" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <!-- Rayo externo derecho -->
+  <path d="M54 20 Q58 30 54 40" stroke="#DA291C" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+  <!-- Texto PAY en blanco / gris claro debajo -->
+  <text x="36" y="62" text-anchor="middle" font-family="'Arial Black', 'Arial', sans-serif" font-weight="900" font-size="13" fill="#E8E8E8" letter-spacing="2">PAY</text>
+</svg>
