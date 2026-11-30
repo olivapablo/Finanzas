@@ -24,25 +24,41 @@
 .brand-mark {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
-.brand-title {
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--text);
+.brand-logo-full {
+  display: block;
+  height: 35px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px rgba(34, 224, 107, 0.14));
 }
 
-.brand-version {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #05130A;
-  background: var(--emerald);
-  padding: 0.14rem 0.52rem;
-  border-radius: var(--radius-pill);
+.brand-logo-compact {
+  display: none;
+  height: 34px;
+  width: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px rgba(34, 224, 107, 0.16));
+}
+
+@media (min-width: 768px) {
+  .brand-logo-full {
+    height: 42px;
+  }
+}
+
+@media (max-width: 349px) {
+  .brand-logo-full {
+    display: none;
+  }
+
+  .brand-logo-compact {
+    display: block;
+  }
 }
 
 /* Conmutador ARS | USD */

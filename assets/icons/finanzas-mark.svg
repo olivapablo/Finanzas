@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="finanzas-bar-grad" x1="16" y1="16" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8FF1A"/>
+      <stop offset="55%" stop-color="#76EE1F"/>
+      <stop offset="100%" stop-color="#22E06B"/>
+    </linearGradient>
+    <linearGradient id="finanzas-ring-grad" x1="10" y1="8" x2="46" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8FF1A"/>
+      <stop offset="55%" stop-color="#48E538"/>
+      <stop offset="100%" stop-color="#22E06B" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Arco circular verde lima (abierto a la derecha para la flecha) -->
+  <path
+    d="M46.5 13.8A23.5 23.5 0 1 0 51.8 43.2"
+    stroke="url(#finanzas-ring-grad)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+
+  <!-- Tres barras ascendentes en verde lima -->
+  <rect x="17" y="30" width="7.2" height="17" rx="2.2" fill="url(#finanzas-bar-grad)"/>
+  <rect x="27.4" y="23" width="7.2" height="24" rx="2.2" fill="url(#finanzas-bar-grad)"/>
+  <rect x="37.8" y="16.5" width="7.2" height="30.5" rx="2.2" fill="url(#finanzas-bar-grad)"/>
+
+  <!-- Contorno oscuro sutil para separar la flecha de las barras -->
+  <path
+    d="M11.5 43.8C22.5 41.2 33.8 34.4 42.6 24.4L39.3 21.6L53.4 17.5L51.5 31.8L48.1 28.9C38.4 39.2 25.8 45.2 11.5 43.8Z"
+    fill="#07070A"
+    stroke="#07070A"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Flecha ascendente blanca -->
+  <path
+    d="M11.5 43.8C22.5 41.2 33.8 34.4 42.6 24.4L39.3 21.6L53.4 17.5L51.5 31.8L48.1 28.9C38.4 39.2 25.8 45.2 11.5 43.8Z"
+    fill="#F5F5F7"
+  />
+</svg>

@@ -2,15 +2,20 @@
 // Estrategia: Cache-first para assets, Network-first para navegación, offline fallback.
 // IMPORTANTE: No toca datos financieros (localStorage — fuera del alcance del SW).
 
-const CACHE_NAME = 'finanzas2-v1';
+const CACHE_NAME = 'finanzas2-v2';
 
 // Recursos a precargar en la instalación
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.svg',
+  './favicon-32x32.png',
+  './apple-touch-icon.png',
   './icon-192.png',
+  './icon-192-maskable.png',
   './icon-512.png',
+  './icon-512-maskable.png',
   // Estilos
   './styles/tokens.css',
   './styles/base.css',
@@ -22,7 +27,9 @@ const PRECACHE_URLS = [
   './assets/fonts/plus-jakarta-sans-500.woff2',
   './assets/fonts/plus-jakarta-sans-600.woff2',
   './assets/fonts/plus-jakarta-sans-700.woff2',
-  // Logos de billeteras
+  // Identidad visual y logos de billeteras
+  './assets/icons/finanzas-logo.svg',
+  './assets/icons/finanzas-mark.svg',
   './assets/icons/mercado-pago.svg',
   './assets/icons/lemon-cash.svg',
   './assets/icons/cocos.svg',
