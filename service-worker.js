@@ -2,7 +2,7 @@
 // Estrategia: Cache-first para assets, Network-first para navegación, offline fallback.
 // IMPORTANTE: No toca datos financieros (localStorage — fuera del alcance del SW).
 
-const CACHE_NAME = 'finanzas2-v6';
+const CACHE_NAME = 'finanzas2-v7';
 
 // Recursos a precargar en la instalación
 const PRECACHE_URLS = [
@@ -60,17 +60,17 @@ const PRECACHE_URLS = [
   './src/ui/gestures.js',
 ];
 
-// ─── INSTALL: precaché de todos los recursos locales ───────────────────────
+// ─── INSTALL: precaché de todos los recursos locales (sin caché HTTP vieja) ─
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      // addAll falla en bloque si un recurso falla; usamos Promise.allSettled
-      // para tolerar errores sin romper la instalación.
       return Promise.allSettled(
         PRECACHE_URLS.map((url) =>
-          cache.add(url).catch((err) => {
-            console.warn(`[SW] No se pudo precargar: ${url}`, err);
-          })
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res.ok ? cache.put(url, res) : null))
+            .catch((err) => {
+              console.warn(`[SW] No se pudo precargar: ${url}`, err);
+            })
         )
       );
     }).then(() => self.skipWaiting())
@@ -120,8 +120,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets locales (misma origin): Cache-first → network → cache-then-store
+  // Assets locales (misma origin)
   if (url.origin === self.location.origin) {
+    const isCodeOrDoc =
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('.css') ||
+      url.pathname.endsWith('.html') ||
+      url.pathname.endsWith('.json');
+
+    // JS/CSS/HTML/JSON: Network-first para reflejar cambios al instante, con fallback offline a caché
+    if (isCodeOrDoc) {
+      event.respondWith(
+        fetch(event.request)
+          .then((response) => {
+            if (response.ok) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => caches.match(event.request).then((c) => c || new Response('', { status: 503 })))
+      );
+      return;
+    }
+
+    // Fuentes, SVG e iconos: Cache-first → network
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
@@ -131,10 +154,7 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
-        }).catch(() => {
-          // Para SVG/CSS/JS que no estaban en caché y no hay red: respuesta vacía controlada
-          return new Response('', { status: 503 });
-        });
+        }).catch(() => new Response('', { status: 503 }));
       })
     );
     return;

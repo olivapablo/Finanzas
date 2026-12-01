@@ -33,7 +33,7 @@ function bootstrap() {
       window.location.reload();
     });
 
-    navigator.serviceWorker.register('./service-worker.js').then((reg) => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then((reg) => {
       reg.update().catch(() => {});
     }).catch((err) => {
       console.warn('[App] Error al registrar SW:', err);
