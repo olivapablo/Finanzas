@@ -2,7 +2,7 @@
 // Estrategia: Cache-first para assets, Network-first para navegación, offline fallback.
 // IMPORTANTE: No toca datos financieros (localStorage — fuera del alcance del SW).
 
-const CACHE_NAME = 'finanzas2-v8';
+const CACHE_NAME = 'finanzas2-v9';
 
 // Recursos a precargar en la instalación
 const PRECACHE_URLS = [

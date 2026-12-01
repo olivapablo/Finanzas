@@ -3,45 +3,41 @@
  *
  * Requisitos:
  * - Swipe izquierda → vista siguiente; swipe derecha → vista anterior.
- * - No interferir con scroll vertical.
- * - No activarse en inputs, selects, textareas, rangos, charts ni scrollables.
- * - Umbral mínimo de desplazamiento para evitar falsos positivos.
- * - Respeta prefers-reduced-motion (desactiva transición animada, igual cambia sección).
+ * - No interferir con scroll vertical ni con gestos nativos de borde del SO.
+ * - No activarse en inputs, selects, textareas, rangos, charts ni tiras con scroll horizontal.
+ * - Umbral equilibrado para evitar falsos positivos.
+ * - Respeta prefers-reduced-motion (cambia de sección sin animación).
  * - Sincronizado con el store (misma fuente de verdad que los botones de nav).
  */
 
 const VIEWS = ['inicio', 'cuentas', 'historial'];
 
-/** Etiquetas de dirección del gesto para accesibilidad en la animación */
 const SLIDE_CLASS = {
   next: 'slide-to-next',
   prev: 'slide-to-prev',
 };
 
 /**
- * Detecta si el elemento origen del toque está dentro de un control
- * que debe manejar el gesto horizontal por sí mismo.
+ * Detecta si el toque comenzó dentro de un control que requiere
+ * interacción horizontal propia (inputs, selects, tiras scrollables).
  */
 function isTouchExcluded(target) {
-  const EXCLUDED = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'];
-  if (EXCLUDED.includes(target.tagName)) return true;
+  if (!(target instanceof Element)) return false;
 
-  // input[type=range] y controles similares
-  if (target.closest('input[type="range"]')) return true;
+  if (target.closest('input, textarea, select, [contenteditable="true"], canvas')) {
+    return true;
+  }
 
-  // Canvas (gráficos)
-  if (target.closest('canvas')) return true;
+  // Tiras y sub-navegaciones con desplazamiento horizontal propio
+  if (target.closest('[data-no-swipe], .wallet-tabs, .wallet-cards-strip, .history-subnav, .custom-select-menu, .custom-datepicker-popover')) {
+    return true;
+  }
 
-  // Elementos con scroll horizontal propio
-  const scrollable = target.closest('[data-no-swipe], .wallet-tabs, .wallet-cards-strip');
-  if (scrollable) return true;
-
-  // Si el elemento tiene overflow-x scroll / auto y puede desplazarse
+  // Cualquier otro contenedor con scroll horizontal real
   let el = target;
   while (el && el !== document.body) {
     const style = window.getComputedStyle(el);
-    const overflowX = style.overflowX;
-    if ((overflowX === 'auto' || overflowX === 'scroll') && el.scrollWidth > el.clientWidth) {
+    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) {
       return true;
     }
     el = el.parentElement;
@@ -63,11 +59,14 @@ export function initGestures(store) {
 
   let startX = 0;
   let startY = 0;
+  let startTime = 0;
   let tracking = false;
   let excluded = false;
 
-  const MIN_SWIPE_X = 55;   // px mínimos horizontales para considerar swipe
-  const MAX_ANGLE = 40;      // grados máximos de desviación vertical permitidos
+  const MIN_SWIPE_X = 45;     // px mínimos horizontales
+  const MAX_ANGLE = 42;       // grados máximos de desviación vertical
+  const MAX_DURATION = 800;   // ms máximos para considerar swipe intencional
+  const EDGE_GUARD = 16;      // px de margen para no interferir con gesto "Atrás" del SO
 
   function onTouchStart(e) {
     if (e.touches.length !== 1) {
@@ -75,10 +74,20 @@ export function initGestures(store) {
       return;
     }
     const touch = e.touches[0];
+    // Respetar gestos nativos en los bordes extremos de la pantalla
+    if (touch.clientX < EDGE_GUARD || touch.clientX > window.innerWidth - EDGE_GUARD) {
+      tracking = false;
+      return;
+    }
     startX = touch.clientX;
     startY = touch.clientY;
+    startTime = Date.now();
     tracking = true;
     excluded = isTouchExcluded(e.target);
+  }
+
+  function onTouchCancel() {
+    tracking = false;
   }
 
   function onTouchEnd(e) {
@@ -88,14 +97,15 @@ export function initGestures(store) {
     }
     tracking = false;
 
+    if (Date.now() - startTime > MAX_DURATION) return;
+
     const touch = e.changedTouches[0];
+    if (!touch) return;
     const dx = touch.clientX - startX;
     const dy = touch.clientY - startY;
 
-    // Ignorar si el movimiento es demasiado pequeño
     if (Math.abs(dx) < MIN_SWIPE_X) return;
 
-    // Ignorar si la diagonal es muy pronunciada (gesto más vertical que horizontal)
     const angle = Math.abs(Math.atan2(Math.abs(dy), Math.abs(dx)) * (180 / Math.PI));
     if (angle > MAX_ANGLE) return;
 
@@ -103,27 +113,18 @@ export function initGestures(store) {
     const idx = VIEWS.indexOf(activeView);
     if (idx === -1) return;
 
-    if (dx < 0) {
-      // Swipe izquierda → siguiente sección
-      if (idx < VIEWS.length - 1) {
-        navigateTo(VIEWS[idx + 1], 'next');
-      }
-    } else {
-      // Swipe derecha → sección anterior
-      if (idx > 0) {
-        navigateTo(VIEWS[idx - 1], 'prev');
-      }
+    if (dx < 0 && idx < VIEWS.length - 1) {
+      navigateTo(VIEWS[idx + 1], 'next');
+    } else if (dx > 0 && idx > 0) {
+      navigateTo(VIEWS[idx - 1], 'prev');
     }
   }
 
   function navigateTo(view, direction) {
     if (!prefersReduced) {
-      // Aplica clase de dirección para la transición CSS
       appMain.classList.remove(SLIDE_CLASS.next, SLIDE_CLASS.prev);
-      // Forzar reflow antes de agregar clase nueva
       void appMain.offsetWidth;
       appMain.classList.add(SLIDE_CLASS[direction]);
-      // Limpiar la clase al terminar la transición
       appMain.addEventListener(
         'animationend',
         () => appMain.classList.remove(SLIDE_CLASS.next, SLIDE_CLASS.prev),
@@ -133,11 +134,13 @@ export function initGestures(store) {
     store.setView(view);
   }
 
-  appMain.addEventListener('touchstart', onTouchStart, { passive: true });
-  appMain.addEventListener('touchend', onTouchEnd, { passive: true });
+  document.addEventListener('touchstart', onTouchStart, { passive: true });
+  document.addEventListener('touchcancel', onTouchCancel, { passive: true });
+  document.addEventListener('touchend', onTouchEnd, { passive: true });
 
   return () => {
-    appMain.removeEventListener('touchstart', onTouchStart);
-    appMain.removeEventListener('touchend', onTouchEnd);
+    document.removeEventListener('touchstart', onTouchStart);
+    document.removeEventListener('touchcancel', onTouchCancel);
+    document.removeEventListener('touchend', onTouchEnd);
   };
 }
