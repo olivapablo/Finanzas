@@ -1,9 +1,11 @@
 /* Layout contenedor principal */
 .app-shell {
   width: 100%;
+  min-width: 0;
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 1rem 1.125rem;
+  overflow-x: clip;
 }
 
 @media (min-width: 768px) {

@@ -153,7 +153,7 @@ export function createHomeView(store) {
     }, 3500);
   }
 
-  function renderIncomePanel(state, currency) {
+  function renderIncomePreviewBlock(state, currency) {
     const numericAmount = Number(incomeDraft.amount);
     const hasValidAmount = Number.isFinite(numericAmount) && numericAmount > 0;
     const claroPayPeriodicity = state.settings?.claroPayPeriodicity || 'pending';
@@ -172,6 +172,43 @@ export function createHomeView(store) {
     }
 
     return `
+      ${preview
+        ? `<ul class="dist-preview-list">
+            ${preview.breakdown.map((item) => `
+              <li class="dist-preview-row ${item.accountId === 'naranja_x' ? 'is-vault' : ''}">
+                <span style="display:flex;align-items:center;gap:0.55rem;">
+                  <img src="${getWalletIconPath(item.accountId)}" alt="" width="20" height="20" style="display:block;" />
+                  <span>${item.name} <span style="color:var(--text-subtle);font-size:0.78rem;">(${item.percentageLabel})</span></span>
+                </span>
+                <strong class="tabular">${formatMoneyCents(item.amountCents, currency)}</strong>
+              </li>`).join('')}
+          </ul>`
+        : ''}
+
+      ${preview?.requiresDecision
+        ? `<div class="notice notice-warning" role="alert">
+            <strong>Fondos insuficientes para cubrir Claro Pay ($3.000)</strong>
+            <span>Quedan ${formatMoneyCents(preview.remainingAfterPercentagesCents, currency)} tras el 65% (faltan ${formatMoneyCents(preview.shortfallCents, currency)}). Elegí cómo proceder:</span>
+            <div class="decision-actions">
+              <button type="button" class="chip-btn" data-claro-decision="skip">No descontar Claro Pay en este ingreso</button>
+              <button type="button" class="chip-btn" data-claro-decision="partial">Asignar solo ${formatMoneyCents(preview.remainingAfterPercentagesCents, currency)} a Claro Pay</button>
+            </div>
+          </div>`
+        : ''}
+
+      ${feedbackError ? `<div class="notice notice-danger" role="alert">${escapeHtml(feedbackError)}</div>` : ''}
+
+      <button type="submit" class="btn btn-emerald" style="width:100%;margin-top:0.4rem;"
+        ${!hasValidAmount || preview?.requiresDecision ? 'disabled style="width:100%;margin-top:0.4rem;opacity:0.55;cursor:not-allowed;"' : ''}>
+        Confirmar distribución
+      </button>
+    `;
+  }
+
+  function renderIncomePanel(state, currency) {
+    const claroPayPeriodicity = state.settings?.claroPayPeriodicity || 'pending';
+
+    return `
       <section class="glass-panel inline-panel" aria-label="Registrar ingreso">
         <div class="inline-panel-header">
           <h2 style="font-size:1.08rem;font-weight:600;">Registrar ingreso (${currency})</h2>
@@ -181,7 +218,7 @@ export function createHomeView(store) {
         <form id="incomeForm" class="form-grid">
           <div class="field-group">
             <label class="field-label" for="incomeAmountInput">Monto del ingreso (${currency})</label>
-            <input id="incomeAmountInput" class="field-input tabular" type="number" step="0.01" min="0.01"
+            <input id="incomeAmountInput" class="field-input tabular" type="number" step="0.01" min="0.01" inputmode="decimal"
               placeholder="Ej: 120000" value="${escapeHtml(incomeDraft.amount)}" required />
             ${currency === 'ARS'
               ? `<div class="quick-chips">
@@ -202,7 +239,7 @@ export function createHomeView(store) {
           </div>
 
           ${currency === 'ARS' && claroPayPeriodicity === 'pending'
-            ? `<label class="toggle-row">
+            ? `<label class="toggle-row" style="grid-column:1 / -1;">
                 <input id="applyClaroPayToggle" type="checkbox" ${incomeDraft.applyClaroPay ? 'checked' : ''} />
                 <span>
                   <strong>Incluir $3.000 de Claro Pay en este ingreso</strong><br />
@@ -211,36 +248,9 @@ export function createHomeView(store) {
               </label>`
             : ''}
 
-          ${preview
-            ? `<ul class="dist-preview-list">
-                ${preview.breakdown.map((item) => `
-                  <li class="dist-preview-row ${item.accountId === 'naranja_x' ? 'is-vault' : ''}">
-                    <span style="display:flex;align-items:center;gap:0.55rem;">
-                      <img src="${getWalletIconPath(item.accountId)}" alt="" width="20" height="20" style="display:block;" />
-                      <span>${item.name} <span style="color:var(--text-subtle);font-size:0.78rem;">(${item.percentageLabel})</span></span>
-                    </span>
-                    <strong class="tabular">${formatMoneyCents(item.amountCents, currency)}</strong>
-                  </li>`).join('')}
-              </ul>`
-            : ''}
-
-          ${preview?.requiresDecision
-            ? `<div class="notice notice-warning" role="alert">
-                <strong>Fondos insuficientes para cubrir Claro Pay ($3.000)</strong>
-                <span>Quedan ${formatMoneyCents(preview.remainingAfterPercentagesCents, currency)} tras el 65% (faltan ${formatMoneyCents(preview.shortfallCents, currency)}). Elegí cómo proceder:</span>
-                <div class="decision-actions">
-                  <button type="button" class="chip-btn" data-claro-decision="skip">No descontar Claro Pay en este ingreso</button>
-                  <button type="button" class="chip-btn" data-claro-decision="partial">Asignar solo ${formatMoneyCents(preview.remainingAfterPercentagesCents, currency)} a Claro Pay</button>
-                </div>
-              </div>`
-            : ''}
-
-          ${feedbackError ? `<div class="notice notice-danger" role="alert">${escapeHtml(feedbackError)}</div>` : ''}
-
-          <button type="submit" class="btn btn-emerald"
-            ${!hasValidAmount || preview?.requiresDecision ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : ''}>
-            Confirmar distribución
-          </button>
+          <div id="incomePreviewWrap" style="grid-column:1 / -1;">
+            ${renderIncomePreviewBlock(state, currency)}
+          </div>
         </form>
       </section>
     `;
@@ -431,16 +441,29 @@ export function createHomeView(store) {
       const noteInput   = incomeForm.querySelector('#incomeNoteInput');
       const claroToggle = incomeForm.querySelector('#applyClaroPayToggle');
 
+      const bindDecisionButtons = () => {
+        for (const decBtn of incomeForm.querySelectorAll('[data-claro-decision]')) {
+          decBtn.addEventListener('click', () => {
+            incomeDraft.claroPayDecision = decBtn.dataset.claroDecision;
+            feedbackError = null;
+            refreshPreview();
+          });
+        }
+      };
+
+      const refreshPreview = () => {
+        const previewWrap = incomeForm.querySelector('#incomePreviewWrap');
+        if (!previewWrap) return;
+        const { state: curState, activeCurrency: curCurrency } = store.getSnapshot();
+        previewWrap.innerHTML = renderIncomePreviewBlock(curState, curCurrency);
+        bindDecisionButtons();
+      };
+
       amountInput?.addEventListener('input', () => {
         incomeDraft.amount = amountInput.value;
         incomeDraft.claroPayDecision = null;
         feedbackError = null;
-        render(store.getSnapshot());
-        const refocused = container.querySelector('#incomeAmountInput');
-        if (refocused) {
-          refocused.focus();
-          refocused.selectionStart = refocused.selectionEnd = refocused.value.length;
-        }
+        refreshPreview();
       });
 
       dateInput?.addEventListener('change', () => { incomeDraft.date = dateInput.value; });
@@ -449,23 +472,18 @@ export function createHomeView(store) {
       claroToggle?.addEventListener('change', () => {
         incomeDraft.applyClaroPay = claroToggle.checked;
         incomeDraft.claroPayDecision = null;
-        render(store.getSnapshot());
+        refreshPreview();
       });
 
       incomeForm.querySelector('[data-quick-income]')?.addEventListener('click', (e) => {
         incomeDraft.amount = e.currentTarget.dataset.quickIncome;
         incomeDraft.claroPayDecision = null;
         feedbackError = null;
-        render(store.getSnapshot());
+        if (amountInput) amountInput.value = incomeDraft.amount;
+        refreshPreview();
       });
 
-      for (const decBtn of incomeForm.querySelectorAll('[data-claro-decision]')) {
-        decBtn.addEventListener('click', () => {
-          incomeDraft.claroPayDecision = decBtn.dataset.claroDecision;
-          feedbackError = null;
-          render(store.getSnapshot());
-        });
-      }
+      bindDecisionButtons();
 
       incomeForm.addEventListener('submit', (e) => {
         e.preventDefault();
