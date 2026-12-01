@@ -336,8 +336,11 @@ export function createAccountsView(store) {
     if (nextTabs) {
       nextTabs.scrollLeft = prevTabsScrollLeft;
       const selectedTab = nextTabs.querySelector('.wallet-tab[aria-selected="true"]');
-      if (selectedTab) {
-        selectedTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+      if (selectedTab && nextTabs.clientWidth > 0) {
+        nextTabs.scrollLeft = Math.max(
+          0,
+          selectedTab.offsetLeft - nextTabs.clientWidth / 2 + selectedTab.offsetWidth / 2
+        );
       }
     }
   }

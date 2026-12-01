@@ -41,6 +41,18 @@ export function initNavigation(store) {
     if (activeView !== lastView) {
       lastView = activeView;
       window.scrollTo({ top: 0, behavior: 'instant' });
+      if (activeView === 'cuentas') {
+        requestAnimationFrame(() => {
+          const tabs = document.querySelector('#view-cuentas .wallet-tabs');
+          const selected = tabs?.querySelector('.wallet-tab[aria-selected="true"]');
+          if (tabs && selected && tabs.clientWidth > 0) {
+            tabs.scrollLeft = Math.max(
+              0,
+              selected.offsetLeft - tabs.clientWidth / 2 + selected.offsetWidth / 2
+            );
+          }
+        });
+      }
     }
 
     for (const btn of currencyButtons) {
