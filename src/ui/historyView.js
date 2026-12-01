@@ -182,10 +182,10 @@ export function createHistoryView(store) {
       : 0;
 
     const subNavHtml = `
-      <div class="wallet-tabs" role="tablist" aria-label="Secciones de Historial" style="margin-bottom:0.2rem;">
+      <div class="history-subnav" role="tablist" aria-label="Secciones de Historial">
         ${HISTORY_SECTIONS.map((sec) => {
           const badge = sec.id === 'metas' && goals.length > 0 ? ` (${goals.length})` : '';
-          return `<button type="button" class="wallet-tab" role="tab" data-history-section="${sec.id}"
+          return `<button type="button" class="history-subnav-btn" role="tab" data-history-section="${sec.id}"
             aria-selected="${String(activeSection === sec.id)}">${sec.label}${badge}</button>`;
         }).join('')}
       </div>
@@ -289,22 +289,22 @@ export function createHistoryView(store) {
 
     const metasHtml = `
       <section class="balance-fintech-card" style="margin-bottom:0;" aria-label="Resumen de metas">
-        <div class="balance-card-top">
+        <div class="goals-hero-top">
           <div>
-            <div class="balance-card-eyebrow">Metas de ahorro · ${activeCurrency}</div>
-            <div class="balance-hero-amount tabular">${formatHeroMoneyHtml(totalGoalSavedCents, activeCurrency)}</div>
+            <div class="balance-fintech-label">Metas de ahorro · ${activeCurrency}</div>
+            <div class="balance-fintech-amount tabular">${formatHeroMoneyHtml(totalGoalSavedCents, activeCurrency)}</div>
           </div>
           <span class="goal-pct-label">${globalGoalPct}%</span>
         </div>
-        <div class="goal-progress-track" style="margin:0.85rem 0 0.7rem;">
+        <div class="goal-progress-track" style="margin:1rem 0 0.25rem;">
           <div class="goal-progress-fill" style="width:${globalGoalPct}%"></div>
         </div>
-        <div class="balance-submetrics" style="justify-content:space-between;align-items:center;">
-          <div class="submetric">
-            <span class="submetric-label">Objetivo total</span>
-            <span class="submetric-val tabular">${formatMoneyCents(totalGoalTargetCents, activeCurrency)}</span>
+        <div class="goals-hero-footer">
+          <div style="display:flex;flex-direction:column;gap:0.15rem;">
+            <span class="metric-label">Objetivo total</span>
+            <span class="metric-value tabular">${formatMoneyCents(totalGoalTargetCents, activeCurrency)}</span>
           </div>
-          <button type="button" class="btn btn-emerald" data-toggle-goal style="min-height:42px;padding:0.5rem 1rem;">
+          <button type="button" class="btn btn-emerald" data-toggle-goal style="min-height:42px;padding:0.5rem 1.15rem;">
             ${showGoalForm ? 'Cerrar' : '+ Nueva meta'}
           </button>
         </div>

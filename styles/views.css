@@ -1247,3 +1247,69 @@
     padding-block: 0.75rem;
   }
 }
+
+/* =========================================================
+   SUB-NAVEGACIÓN DE HISTORIAL (Siempre horizontal)
+   ========================================================= */
+.history-subnav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--specular-top);
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.history-subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.history-subnav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 1.15rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.history-subnav-btn:hover {
+  color: var(--text);
+}
+
+.history-subnav-btn[aria-selected="true"] {
+  background: var(--emerald);
+  color: #05130A;
+  font-weight: 700;
+  box-shadow: 0 4px 16px var(--emerald-glow);
+}
+
+/* Tarjeta hero de Metas */
+.goals-hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.goals-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}

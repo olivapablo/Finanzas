@@ -560,6 +560,11 @@ input[type="number"] {
   z-index: 65;
 }
 
+.custom-datepicker-popover.is-align-right {
+  left: auto;
+  right: 0;
+}
+
 @supports (backdrop-filter: blur(14px)) {
   .custom-datepicker-popover {
     background: rgba(17, 17, 23, 0.9);

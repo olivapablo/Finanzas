@@ -180,6 +180,13 @@ export function enhanceDatePickers(root) {
         closeAnyDatePicker();
         viewState = parseIso(input.value);
         renderCalendar();
+        popover.classList.remove('is-align-right');
+        const rect = trigger.getBoundingClientRect();
+        const shell = trigger.closest('.app-shell') || document.documentElement;
+        const maxRight = Math.min(window.innerWidth, shell.getBoundingClientRect().right);
+        if (rect.left + 296 > maxRight - 8) {
+          popover.classList.add('is-align-right');
+        }
         popover.hidden = false;
         wrapper.classList.add('is-open');
         trigger.setAttribute('aria-expanded', 'true');
