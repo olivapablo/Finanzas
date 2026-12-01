@@ -43,6 +43,9 @@ export function createAccountsView(store) {
     const container = document.getElementById('view-cuentas');
     if (!container) return;
 
+    const prevTabs = container.querySelector('.wallet-tabs');
+    const prevTabsScrollLeft = prevTabs ? prevTabs.scrollLeft : 0;
+
     const { state, activeCurrency, selectedAccountId } = snapshot;
     const summary    = computeCurrencySummary(state, activeCurrency);
     const activeAcc  = ACCOUNTS_CONFIG.find((acc) => acc.id === selectedAccountId) || ACCOUNTS_CONFIG[0];
@@ -328,6 +331,15 @@ export function createAccountsView(store) {
 
     enhanceSelects(container);
     enhanceDatePickers(container);
+
+    const nextTabs = container.querySelector('.wallet-tabs');
+    if (nextTabs) {
+      nextTabs.scrollLeft = prevTabsScrollLeft;
+      const selectedTab = nextTabs.querySelector('.wallet-tab[aria-selected="true"]');
+      if (selectedTab) {
+        selectedTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+      }
+    }
   }
 
   return { render };

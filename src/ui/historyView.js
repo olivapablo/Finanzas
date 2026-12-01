@@ -22,7 +22,13 @@ const TYPE_PILLS = Object.freeze([
   { id: 'income',     label: 'Ingresos' },
   { id: 'expense',    label: 'Gastos' },
   { id: 'saving',     label: 'Ahorros' },
-  { id: 'adjustment', label: 'Ajustes' },
+  { id: 'adjustment', label: 'Correcciones' },
+]);
+
+const HISTORY_SECTIONS = Object.freeze([
+  { id: 'movimientos', label: 'Movimientos' },
+  { id: 'metas',       label: 'Metas' },
+  { id: 'ajustes',     label: 'Ajustes' },
 ]);
 
 const TYPE_LABELS = Object.freeze({
@@ -143,6 +149,7 @@ function renderRealEvolutionChart(state, currency) {
 }
 
 export function createHistoryView(store) {
+  let activeSection = 'movimientos';
   let filterType    = 'all';
   let filterAccount = 'all';
   let showAdjustmentForm = false;
@@ -168,9 +175,262 @@ export function createHistoryView(store) {
       .reverse();
 
     const goals = state.currencies[activeCurrency]?.goals || [];
+    const totalGoalSavedCents = goals.reduce((sum, g) => sum + (g.currentCents || 0), 0);
+    const totalGoalTargetCents = goals.reduce((sum, g) => sum + (g.targetCents || 0), 0);
+    const globalGoalPct = totalGoalTargetCents > 0
+      ? Math.min(100, Math.round((totalGoalSavedCents / totalGoalTargetCents) * 100))
+      : 0;
+
+    const subNavHtml = `
+      <div class="wallet-tabs" role="tablist" aria-label="Secciones de Historial" style="margin-bottom:0.2rem;">
+        ${HISTORY_SECTIONS.map((sec) => {
+          const badge = sec.id === 'metas' && goals.length > 0 ? ` (${goals.length})` : '';
+          return `<button type="button" class="wallet-tab" role="tab" data-history-section="${sec.id}"
+            aria-selected="${String(activeSection === sec.id)}">${sec.label}${badge}</button>`;
+        }).join('')}
+      </div>
+    `;
+
+    const movimientosHtml = `
+      <div>
+        <div class="filter-pills" role="group" aria-label="Filtrar movimientos por tipo">
+          ${TYPE_PILLS.map((p) =>
+            `<button type="button" class="filter-pill-btn" data-pill-type="${p.id}"
+              aria-pressed="${String(filterType === p.id)}">${p.label}</button>`
+          ).join('')}
+        </div>
+        ${renderRealEvolutionChart(state, activeCurrency)}
+      </div>
+
+      <div class="stats-pair">
+        <div class="stat-card is-emerald">
+          <span class="stat-icon is-emerald" aria-hidden="true">${iconSvg('arrowUp', 17)}</span>
+          <div class="stat-label">Total ingresos (${activeCurrency})</div>
+          <div class="stat-value is-emerald tabular">${formatMoneyCents(summary.totalIncomeCents, activeCurrency)}</div>
+        </div>
+        <div class="stat-card is-lavender">
+          <span class="stat-icon is-lavender" aria-hidden="true">${iconSvg('arrowDown', 17)}</span>
+          <div class="stat-label">Total gastos reales</div>
+          <div class="stat-value is-lavender tabular">${formatMoneyCents(summary.totalSpentCents, activeCurrency)}</div>
+        </div>
+      </div>
+
+      <section class="transactions-sheet" aria-label="Historial de movimientos">
+        <div class="editorial-header">
+          <h2 class="editorial-title">Movimientos (${activeCurrency})</h2>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <select id="historyAccountFilter" class="filter-select" aria-label="Filtrar por cuenta">
+              <option value="all" ${filterAccount === 'all' ? 'selected' : ''}>Todas las cuentas</option>
+              ${ACCOUNTS_CONFIG.map((acc) =>
+                `<option value="${acc.id}" ${filterAccount === acc.id ? 'selected' : ''}>${acc.name}</option>`
+              ).join('')}
+            </select>
+            <button type="button" class="chip-btn" data-toggle-adjustment>+ Ajuste</button>
+          </div>
+        </div>
+
+        ${showAdjustmentForm
+          ? `<form id="adjustmentForm" class="form-grid"
+              style="margin:1rem 0;padding:1rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
+              <div class="field-group">
+                <label class="field-label" for="adjAccountSelect">Cuenta a corregir (${activeCurrency})</label>
+                <select id="adjAccountSelect" class="field-input">
+                  ${ACCOUNTS_CONFIG.map((acc) =>
+                    `<option value="${acc.id}">${acc.name} (Disp: ${formatMoneyCents(summary.accounts[acc.id].availableCents, activeCurrency)})</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="adjDeltaInput">Monto (+ o −)</label>
+                  <input id="adjDeltaInput" class="field-input tabular" type="number" step="0.01" placeholder="Ej: 1500 o -500" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="adjDateInput">Fecha</label>
+                  <input id="adjDateInput" class="field-input tabular" type="date" value="${new Date().toISOString().slice(0, 10)}" required />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="adjReasonInput">Motivo de corrección</label>
+                <input id="adjReasonInput" class="field-input" type="text" maxlength="90" placeholder="Ej: Corrección de monto" required />
+              </div>
+              <button type="submit" class="btn btn-emerald">Aplicar ajuste auditable</button>
+            </form>`
+          : ''}
+
+        ${rawMovements.length === 0
+          ? `<p class="empty-state">No hay movimientos para los filtros seleccionados en ${activeCurrency}.</p>`
+          : `<ul class="ledger-list">
+              ${rawMovements.slice(0, 40).map((m) => {
+                const isNegative = m.type === 'expense' || m.amountCents < 0;
+                const accLabel   = m.accountId ? accountMap[m.accountId] || m.accountId : 'Ingreso general';
+                const canVoid    = m.type === 'expense' || m.type === 'adjustment';
+                const amtClass   = isNegative ? 'tx-amount is-expense' : 'tx-amount is-income';
+                const sign       = (isNegative && m.amountCents > 0) ? '−' : (m.amountCents > 0 ? '+' : '−');
+                return `
+                  <li class="ledger-row">
+                    <div class="ledger-row-main">
+                      ${movTxIcon(m)}
+                      <div style="min-width:0;">
+                        <div class="ledger-row-title">${escapeHtml(accLabel)}${m.note ? ` · ${escapeHtml(m.note)}` : ''}</div>
+                        <div class="ledger-row-meta">${formatDateShort(m.date)} · ${TYPE_LABELS[m.type] || m.type}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
+                      <strong class="${amtClass}">${sign}${formatMoneyCents(Math.abs(m.amountCents), activeCurrency)}</strong>
+                      ${canVoid ? `<button type="button" class="chip-btn" data-void-id="${m.id}" title="Anular registro">Anular</button>` : ''}
+                    </div>
+                  </li>
+                `;
+              }).join('')}
+            </ul>`}
+      </section>
+    `;
+
+    const metasHtml = `
+      <section class="balance-fintech-card" style="margin-bottom:0;" aria-label="Resumen de metas">
+        <div class="balance-card-top">
+          <div>
+            <div class="balance-card-eyebrow">Metas de ahorro · ${activeCurrency}</div>
+            <div class="balance-hero-amount tabular">${formatHeroMoneyHtml(totalGoalSavedCents, activeCurrency)}</div>
+          </div>
+          <span class="goal-pct-label">${globalGoalPct}%</span>
+        </div>
+        <div class="goal-progress-track" style="margin:0.85rem 0 0.7rem;">
+          <div class="goal-progress-fill" style="width:${globalGoalPct}%"></div>
+        </div>
+        <div class="balance-submetrics" style="justify-content:space-between;align-items:center;">
+          <div class="submetric">
+            <span class="submetric-label">Objetivo total</span>
+            <span class="submetric-val tabular">${formatMoneyCents(totalGoalTargetCents, activeCurrency)}</span>
+          </div>
+          <button type="button" class="btn btn-emerald" data-toggle-goal style="min-height:42px;padding:0.5rem 1rem;">
+            ${showGoalForm ? 'Cerrar' : '+ Nueva meta'}
+          </button>
+        </div>
+      </section>
+
+      ${showGoalForm
+        ? `<section class="glass-panel" aria-label="Crear nueva meta">
+            <h2 class="editorial-title" style="margin-bottom:0.85rem;">Nueva meta en ${activeCurrency}</h2>
+            <form id="goalForm" class="form-grid">
+              <div class="form-grid form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="goalNameInput">Nombre de la meta</label>
+                  <input id="goalNameInput" class="field-input" type="text" maxlength="60" placeholder="Ej: Fondo de emergencia" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="goalTargetInput">Monto objetivo (${activeCurrency})</label>
+                  <input id="goalTargetInput" class="field-input tabular" type="number" step="0.01" min="1" inputmode="decimal" placeholder="Ej: 150000" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-emerald" style="grid-column:1 / -1;">Crear meta en ${activeCurrency}</button>
+            </form>
+          </section>`
+        : ''}
+
+      <section class="glass-panel" aria-label="Lista de metas de ahorro">
+        <div class="editorial-header">
+          <h2 class="editorial-title">Tus metas (${goals.length})</h2>
+          <span class="chip chip-emerald">${activeCurrency}</span>
+        </div>
+        ${goals.length === 0
+          ? `<p class="empty-state" style="padding:1.5rem 0;">Sin metas creadas en ${activeCurrency}. Creá tu primera meta arriba.</p>`
+          : goals.map((g) => {
+              const pct = Math.min(100, Math.round((g.currentCents / g.targetCents) * 100));
+              const remainingCents = Math.max(0, g.targetCents - g.currentCents);
+              return `
+                <div style="padding:1.15rem 0;border-bottom:1px solid var(--border-subtle);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.55rem;">
+                    <div>
+                      <strong style="font-size:0.98rem;display:block;">${escapeHtml(g.name)}</strong>
+                      <span style="font-size:0.76rem;color:var(--text-subtle);">
+                        ${remainingCents === 0 ? '¡Meta alcanzada!' : `Faltan ${formatMoneyCents(remainingCents, activeCurrency)}`}
+                      </span>
+                    </div>
+                    <span class="goal-pct-label">${pct}%</span>
+                  </div>
+                  <div class="goal-progress-track">
+                    <div class="goal-progress-fill" style="width:${pct}%"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:0.55rem;font-size:0.8rem;color:var(--text-muted);flex-wrap:wrap;">
+                    <span class="tabular">${formatMoneyCents(g.currentCents, activeCurrency)} / ${formatMoneyCents(g.targetCents, activeCurrency)}</span>
+                    <div style="display:flex;gap:0.45rem;">
+                      <button type="button" class="chip-btn" data-add-goal="${g.id}">+ Aportar</button>
+                      <button type="button" class="chip-btn" data-delete-goal="${g.id}">Eliminar</button>
+                    </div>
+                  </div>
+                  ${contributingGoalId === g.id
+                    ? `<form class="form-grid" data-contribute-form="${g.id}"
+                        style="margin-top:0.8rem;padding:0.9rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
+                        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
+                          <input type="number" step="0.01" min="0.01" inputmode="decimal" class="field-input tabular"
+                            data-contribute-input="${g.id}" placeholder="Monto a aportar (${activeCurrency})" required style="flex:1;min-width:150px;" />
+                          <button type="submit" class="btn btn-emerald" style="min-height:42px;padding:0.45rem 1rem;">Sumar</button>
+                          <button type="button" class="chip-btn" data-cancel-contribute>Cancelar</button>
+                        </div>
+                      </form>`
+                    : ''}
+                </div>
+              `;
+            }).join('')}
+      </section>
+    `;
+
+    const ajustesHtml = `
+      <section class="glass-panel" aria-label="Copias de seguridad locales">
+        <div class="editorial-header">
+          <h2 class="editorial-title">Copias de seguridad JSON</h2>
+          <span class="chip chip-emerald">100% Local</span>
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:0.75rem 0 1.15rem;">
+          Tus datos permanecen únicamente en este dispositivo. Exportá o restaurá un archivo JSON cuando quieras resguardar tu historial.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <button type="button" class="btn btn-emerald" id="exportBackupBtn">Exportar respaldo JSON</button>
+          <label class="btn btn-surface" style="cursor:pointer;">
+            Importar respaldo JSON
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        ${state.legacyArchive
+          ? `<p style="font-size:0.76rem;color:var(--text-subtle);margin-top:0.95rem;">
+              Datos heredados de <code>financialDataV4</code> preservados de forma segura en solo lectura.
+            </p>`
+          : ''}
+      </section>
+
+      <section class="glass-panel" aria-label="Restablecer aplicación desde cero">
+        <div class="editorial-header">
+          <h2 class="editorial-title">Restablecer aplicación</h2>
+          <span class="chip" style="color:#FDA4AF;border-color:rgba(244,63,94,0.32);">Zona de reinicio</span>
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:0.75rem 0 1.1rem;">
+          Si estuviste probando la aplicación y querés comenzar desde cero en $0, podés limpiar los movimientos, saldos y metas actuales sin afectar tus respaldos descargados.
+        </p>
+        <button type="button" class="btn btn-surface" id="requestResetAppBtn"
+          style="color:#FDA4AF;border-color:rgba(244,63,94,0.35);background:rgba(244,63,94,0.08);">
+          Restablecer aplicación desde cero
+        </button>
+        ${confirmResetApp
+          ? `<div class="notice notice-danger" role="alert" style="margin-top:0.95rem;">
+              <strong>¿Confirmás restablecer Finanzas 2.0 a $0?</strong>
+              <span>Se borrarán los ingresos, gastos, correcciones y metas actuales en este dispositivo (<code>financialDataV4</code> permanece intacta).</span>
+              <div class="decision-actions">
+                <button type="button" class="btn btn-surface" id="confirmResetAppBtn"
+                  style="background:rgba(244,63,94,0.22);border-color:rgba(244,63,94,0.5);color:#FECDD3;min-height:42px;">
+                  Sí, restablecer a $0
+                </button>
+                <button type="button" class="chip-btn" id="cancelResetAppBtn">Cancelar</button>
+              </div>
+            </div>`
+          : ''}
+      </section>
+    `;
 
     container.innerHTML = `
       <div class="stack-gap">
+        ${subNavHtml}
 
         ${statusMessage
           ? statusKind === 'danger'
@@ -181,199 +441,11 @@ export function createHistoryView(store) {
               </div>`
           : ''}
 
-        <!-- Filtros de tipo -->
-        <div>
-          <div class="filter-pills" role="group" aria-label="Filtrar movimientos por tipo">
-            ${TYPE_PILLS.map((p) =>
-              `<button type="button" class="filter-pill-btn" data-pill-type="${p.id}"
-                aria-pressed="${String(filterType === p.id)}">${p.label}</button>`
-            ).join('')}
-          </div>
-          ${renderRealEvolutionChart(state, activeCurrency)}
-        </div>
-
-        <!-- Estadísticas Ingresos vs Gastos (inspiración Redlio Analytics) -->
-        <div class="stats-pair">
-          <div class="stat-card is-emerald">
-            <span class="stat-icon is-emerald" aria-hidden="true">${iconSvg('arrowUp', 17)}</span>
-            <div class="stat-label">Total ingresos (${activeCurrency})</div>
-            <div class="stat-value is-emerald tabular">${formatMoneyCents(summary.totalIncomeCents, activeCurrency)}</div>
-          </div>
-          <div class="stat-card is-lavender">
-            <span class="stat-icon is-lavender" aria-hidden="true">${iconSvg('arrowDown', 17)}</span>
-            <div class="stat-label">Total gastos reales</div>
-            <div class="stat-value is-lavender tabular">${formatMoneyCents(summary.totalSpentCents, activeCurrency)}</div>
-          </div>
-        </div>
-
-        <!-- Lista de movimientos -->
-        <section class="transactions-sheet" aria-label="Historial de movimientos">
-          <div class="editorial-header">
-            <h2 class="editorial-title">Movimientos (${activeCurrency})</h2>
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <select id="historyAccountFilter" class="filter-select" aria-label="Filtrar por cuenta">
-                <option value="all" ${filterAccount === 'all' ? 'selected' : ''}>Todas las cuentas</option>
-                ${ACCOUNTS_CONFIG.map((acc) =>
-                  `<option value="${acc.id}" ${filterAccount === acc.id ? 'selected' : ''}>${acc.name}</option>`
-                ).join('')}
-              </select>
-              <button type="button" class="chip-btn" data-toggle-adjustment>+ Ajuste</button>
-            </div>
-          </div>
-
-          ${showAdjustmentForm
-            ? `<form id="adjustmentForm" class="form-grid"
-                style="margin:1rem 0;padding:1rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
-                <div class="field-group">
-                  <label class="field-label" for="adjAccountSelect">Cuenta a corregir (${activeCurrency})</label>
-                  <select id="adjAccountSelect" class="field-input">
-                    ${ACCOUNTS_CONFIG.map((acc) =>
-                      `<option value="${acc.id}">${acc.name} (Disp: ${formatMoneyCents(summary.accounts[acc.id].availableCents, activeCurrency)})</option>`
-                    ).join('')}
-                  </select>
-                </div>
-                <div class="form-grid form-grid-2">
-                  <div class="field-group">
-                    <label class="field-label" for="adjDeltaInput">Monto (+ o −)</label>
-                    <input id="adjDeltaInput" class="field-input tabular" type="number" step="0.01" placeholder="Ej: 1500 o -500" required />
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label" for="adjDateInput">Fecha</label>
-                    <input id="adjDateInput" class="field-input tabular" type="date" value="${new Date().toISOString().slice(0, 10)}" required />
-                  </div>
-                </div>
-                <div class="field-group">
-                  <label class="field-label" for="adjReasonInput">Motivo de corrección</label>
-                  <input id="adjReasonInput" class="field-input" type="text" maxlength="90" placeholder="Ej: Corrección de monto" required />
-                </div>
-                <button type="submit" class="btn btn-emerald">Aplicar ajuste auditable</button>
-              </form>`
-            : ''}
-
-          ${rawMovements.length === 0
-            ? `<p class="empty-state">No hay movimientos para los filtros seleccionados en ${activeCurrency}.</p>`
-            : `<ul class="ledger-list">
-                ${rawMovements.slice(0, 40).map((m) => {
-                  const isNegative = m.type === 'expense' || m.amountCents < 0;
-                  const accLabel   = m.accountId ? accountMap[m.accountId] || m.accountId : 'Ingreso general';
-                  const canVoid    = m.type === 'expense' || m.type === 'adjustment';
-                  const amtClass   = isNegative ? 'tx-amount is-expense' : 'tx-amount is-income';
-                  const sign       = (isNegative && m.amountCents > 0) ? '−' : (m.amountCents > 0 ? '+' : '−');
-                  return `
-                    <li class="ledger-row">
-                      <div class="ledger-row-main">
-                        ${movTxIcon(m)}
-                        <div style="min-width:0;">
-                          <div class="ledger-row-title">${escapeHtml(accLabel)}${m.note ? ` · ${escapeHtml(m.note)}` : ''}</div>
-                          <div class="ledger-row-meta">${formatDateShort(m.date)} · ${TYPE_LABELS[m.type] || m.type}</div>
-                        </div>
-                      </div>
-                      <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
-                        <strong class="${amtClass}">${sign}${formatMoneyCents(Math.abs(m.amountCents), activeCurrency)}</strong>
-                        ${canVoid ? `<button type="button" class="chip-btn" data-void-id="${m.id}" title="Anular registro">Anular</button>` : ''}
-                      </div>
-                    </li>
-                  `;
-                }).join('')}
-              </ul>`}
-        </section>
-
-        <!-- Objetivos de ahorro -->
-        <section class="glass-panel" aria-label="Objetivos de ahorro">
-          <div class="editorial-header">
-            <h2 class="editorial-title">Objetivos de ahorro (${activeCurrency})</h2>
-            <button type="button" class="chip-btn" data-toggle-goal>+ Nuevo objetivo</button>
-          </div>
-
-          ${showGoalForm
-            ? `<form id="goalForm" class="form-grid"
-                style="margin:0.85rem 0;padding:1rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
-                <div class="form-grid form-grid-2">
-                  <div class="field-group">
-                    <label class="field-label" for="goalNameInput">Nombre del objetivo</label>
-                    <input id="goalNameInput" class="field-input" type="text" maxlength="60" placeholder="Ej: Fondo de emergencia" required />
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label" for="goalTargetInput">Meta (${activeCurrency})</label>
-                    <input id="goalTargetInput" class="field-input tabular" type="number" step="0.01" min="1" required />
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-emerald">Crear objetivo en ${activeCurrency}</button>
-              </form>`
-            : ''}
-
-          ${goals.length === 0
-            ? `<p class="empty-state" style="padding:1.25rem 0;">Sin objetivos creados en ${activeCurrency}.</p>`
-            : goals.map((g) => {
-                const pct = Math.min(100, Math.round((g.currentCents / g.targetCents) * 100));
-                return `
-                  <div style="padding:1rem 0;border-bottom:1px solid var(--border-subtle);">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-                      <strong style="font-size:0.95rem;">${escapeHtml(g.name)}</strong>
-                      <span class="goal-pct-label">${pct}%</span>
-                    </div>
-                    <div class="goal-progress-track">
-                      <div class="goal-progress-fill" style="width:${pct}%"></div>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:0.45rem;font-size:0.79rem;color:var(--text-muted);">
-                      <span class="tabular">${formatMoneyCents(g.currentCents, activeCurrency)} / ${formatMoneyCents(g.targetCents, activeCurrency)}</span>
-                      <div style="display:flex;gap:0.4rem;">
-                        <button type="button" class="chip-btn" data-add-goal="${g.id}">+ Aportar</button>
-                        <button type="button" class="chip-btn" data-delete-goal="${g.id}">Eliminar</button>
-                      </div>
-                    </div>
-                    ${contributingGoalId === g.id
-                      ? `<form class="form-grid" data-contribute-form="${g.id}"
-                          style="margin-top:0.75rem;padding:0.85rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
-                          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
-                            <input type="number" step="0.01" min="0.01" inputmode="decimal" class="field-input tabular"
-                              data-contribute-input="${g.id}" placeholder="Monto a aportar (${activeCurrency})" required style="flex:1;min-width:150px;" />
-                            <button type="submit" class="btn btn-emerald" style="min-height:42px;padding:0.45rem 1rem;">Sumar</button>
-                            <button type="button" class="chip-btn" data-cancel-contribute>Cancelar</button>
-                          </div>
-                        </form>`
-                      : ''}
-                  </div>
-                `;
-              }).join('')}
-        </section>
-
-        <!-- Respaldo JSON local y restablecimiento -->
-        <section class="glass-panel" aria-label="Respaldo local JSON">
-          <div class="editorial-header">
-            <h2 class="editorial-title">Respaldo y ajustes locales</h2>
-            <span class="chip chip-emerald">100% Local</span>
-          </div>
-          <p style="font-size:0.84rem;color:var(--text-muted);margin:0.75rem 0 1.1rem;">
-            Tus registros permanecen en este dispositivo. Exportá o restaurá un archivo JSON local cuando lo necesites.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-            <button type="button" class="btn btn-surface" id="exportBackupBtn">Exportar respaldo JSON</button>
-            <label class="btn btn-ghost" style="cursor:pointer;">
-              Importar respaldo JSON
-              <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
-            </label>
-            <button type="button" class="btn btn-ghost" id="requestResetAppBtn" style="color:#FDA4AF;border-color:rgba(244,63,94,0.28);">
-              Restablecer aplicación
-            </button>
-          </div>
-          ${confirmResetApp
-            ? `<div class="notice notice-danger" role="alert" style="margin-top:0.95rem;">
-                <strong>¿Restablecer Finanzas 2.0 a $0?</strong>
-                <span>Se limpiarán los ingresos, gastos, ajustes y objetivos actuales de la app en este dispositivo (tu clave heredada <code>financialDataV4</code> no se elimina). Te recomendamos exportar un respaldo JSON antes.</span>
-                <div class="decision-actions">
-                  <button type="button" class="btn btn-surface" id="confirmResetAppBtn" style="background:rgba(244,63,94,0.18);border-color:rgba(244,63,94,0.45);color:#FECDD3;min-height:40px;">Sí, restablecer ahora</button>
-                  <button type="button" class="chip-btn" id="cancelResetAppBtn">Cancelar</button>
-                </div>
-              </div>`
-            : ''}
-          ${state.legacyArchive
-            ? `<p style="font-size:0.76rem;color:var(--text-subtle);margin-top:0.9rem;">
-                Archivo legado de <code>financialDataV4</code> preservado de forma segura en solo lectura.
-              </p>`
-            : ''}
-        </section>
-
+        ${activeSection === 'movimientos'
+          ? movimientosHtml
+          : activeSection === 'metas'
+            ? metasHtml
+            : ajustesHtml}
       </div>
     `;
 
@@ -383,6 +455,14 @@ export function createHistoryView(store) {
   }
 
   function bindEvents(container, state, activeCurrency) {
+    for (const secBtn of container.querySelectorAll('[data-history-section]')) {
+      secBtn.addEventListener('click', () => {
+        activeSection = secBtn.dataset.historySection;
+        statusMessage = null;
+        render(store.getSnapshot());
+      });
+    }
+
     for (const pill of container.querySelectorAll('[data-pill-type]')) {
       pill.addEventListener('click', () => {
         filterType = pill.dataset.pillType;

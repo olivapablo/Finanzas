@@ -22,10 +22,19 @@ function bootstrap() {
   renderAll(store.getSnapshot());
   store.subscribe(renderAll);
 
-  // Registrar Service Worker
+  // Registrar Service Worker y activar actualizaciones limpias
   if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker.register('./service-worker.js').then((reg) => {
-      console.log('[App] SW registrado:', reg.scope);
+      reg.update().catch(() => {});
     }).catch((err) => {
       console.warn('[App] Error al registrar SW:', err);
     });
