@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!--
+    Naranja X — ícono emblemático basado en el logo oficial.
+    La X se forma con dos barras diagonales que se cruzan.
+    Colores: naranja #FA4B00 (pata izquierda / cuerpo) y violeta #5A1E96 (brazo derecho).
+    El brazo derecho de la X (diagonal ↗) es violeta; el resto naranja.
+  -->
+  <!-- Barra naranja: diagonal de arriba-izquierda a abajo-derecha -->
+  <polygon points="6,6 20,6 58,58 44,58" fill="#FA4B00"/>
+  <!-- Barra naranja: parte izquierda de la diagonal inversa -->
+  <polygon points="6,58 20,58 32,38 32,26 20,6 6,6" fill="#FA4B00"/>
+  <!-- Barra violeta: parte derecha de la diagonal de arriba-derecha a abajo-izquierda -->
+  <polygon points="44,6 58,6 46,26 46,38 58,58 44,58 32,38 32,26" fill="#5A1E96"/>
+</svg>

@@ -1,0 +1,39 @@
+import { createAppStore } from './state/store.js';
+import { createAccountsView } from './ui/accountsView.js';
+import { createHistoryView } from './ui/historyView.js';
+import { createHomeView } from './ui/homeView.js';
+import { initNavigation } from './ui/navigation.js';
+import { initGestures } from './ui/gestures.js';
+
+const store = createAppStore();
+const homeView = createHomeView(store);
+const accountsView = createAccountsView(store);
+const historyView = createHistoryView(store);
+
+function renderAll(snapshot) {
+  homeView.render(snapshot);
+  accountsView.render(snapshot);
+  historyView.render(snapshot);
+}
+
+function bootstrap() {
+  initNavigation(store);
+  initGestures(store);
+  renderAll(store.getSnapshot());
+  store.subscribe(renderAll);
+
+  // Registrar Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js').then((reg) => {
+      console.log('[App] SW registrado:', reg.scope);
+    }).catch((err) => {
+      console.warn('[App] Error al registrar SW:', err);
+    });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}

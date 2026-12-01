@@ -1,0 +1,98 @@
+/* Luminous Dark Glass · Emerald — Design Tokens (Finanzas 2.0) */
+:root {
+  /* Acento principal obligatorio */
+  --emerald: #22E06B;
+  --emerald-light: #7CF2A6;
+  --emerald-lime: #A8F550;
+  --emerald-soft: rgba(34, 224, 107, 0.14);
+  --emerald-deep: color-mix(in srgb, #22E06B 55%, #07070A);
+  --emerald-glow: rgba(34, 224, 107, 0.28);
+  --emerald-border: rgba(34, 224, 107, 0.38);
+  --emerald-glow-strong: rgba(34, 224, 107, 0.42);
+
+  /* Acento secundario estratégico (lavanda suave para analítica/gastos) */
+  --lavender: #B4B0FF;
+  --lavender-soft: rgba(180, 176, 255, 0.13);
+  --lavender-border: rgba(180, 176, 255, 0.28);
+  --lavender-glow: rgba(180, 176, 255, 0.22);
+
+  /* Neutrales de referencia */
+  --bg: #07070A;
+  --raised: #0D0D12;
+  --surface: #131318;
+  --surface-2: #1A1A21;
+  --surface-3: #22222B;
+  --text: #F5F5F7;
+  --text-muted: #A6A6B5;
+  --text-subtle: #6E6E7E;
+
+  /* Superficies glass, gradientes y reflejos */
+  --glass-surface: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.01) 100%
+  ), rgba(19, 19, 24, 0.92);
+  --glass-surface-2: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.062) 0%,
+    rgba(255, 255, 255, 0.016) 100%
+  ), rgba(26, 26, 33, 0.95);
+
+  /* Gradientes de tarjeta de billetera principal */
+  --emerald-card-grad: linear-gradient(
+    145deg,
+    #C6FA6E 0%,
+    #38EC7E 38%,
+    #1AC85A 72%,
+    #0E8A3A 100%
+  );
+  --hero-card-grad: linear-gradient(
+    140deg,
+    #0F1C14 0%,
+    #102218 40%,
+    #07070A 100%
+  );
+
+  /* Especulares, sombras y bordes */
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --specular-strong: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --shadow-glass: 0 24px 56px rgba(0, 0, 0, 0.56);
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.44);
+  --shadow-emerald: 0 12px 40px rgba(34, 224, 107, 0.26);
+  --shadow-lavender: 0 8px 28px rgba(180, 176, 255, 0.2);
+  --border-subtle: rgba(245, 245, 247, 0.08);
+  --border-medium: rgba(245, 245, 247, 0.14);
+  --border-strong: rgba(245, 245, 247, 0.22);
+
+  /* Semánticos funcionales */
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(245, 158, 11, 0.36);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.36);
+
+  /* Colores propios de billeteras (intactos en logos y acentos de identidad) */
+  --wallet-mp: #00B1EA;
+  --wallet-lemon: #00E619;
+  --wallet-cocos: #22E06B;
+  --wallet-uala: #2E5CFF;
+  --wallet-astropay: #00DFB8;
+  --wallet-claro: #E50019;
+  --wallet-naranja: #FF6B00;
+
+  /* Tipografía */
+  --font-display: 'Nohemi', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radios y transiciones */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+  --container-max: 820px;
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-bounce: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}

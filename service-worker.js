@@ -1,81 +1,145 @@
-// Service Worker para Dashboard Financiero v4.5
-const CACHE_NAME = 'dashboard-financiero-v4.5';
-const urlsToCache = [
+// Finanzas 2.0 — Service Worker v1.0
+// Estrategia: Cache-first para assets, Network-first para navegación, offline fallback.
+// IMPORTANTE: No toca datos financieros (localStorage — fuera del alcance del SW).
+
+const CACHE_NAME = 'finanzas2-v2';
+
+// Recursos a precargar en la instalación
+const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.svg',
+  './favicon-32x32.png',
+  './apple-touch-icon.png',
   './icon-192.png',
+  './icon-192-maskable.png',
   './icon-512.png',
-  'https://fonts.googleapis.com/css2?family=Jockey+One&family=Montserrat:wght@300;400;500;600;700;800&display=swap',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
+  './icon-512-maskable.png',
+  // Estilos
+  './styles/tokens.css',
+  './styles/base.css',
+  './styles/components.css',
+  './styles/views.css',
+  // Fuentes locales
+  './assets/fonts/fonts.css',
+  './assets/fonts/plus-jakarta-sans-400.woff2',
+  './assets/fonts/plus-jakarta-sans-500.woff2',
+  './assets/fonts/plus-jakarta-sans-600.woff2',
+  './assets/fonts/plus-jakarta-sans-700.woff2',
+  // Identidad visual y logos de billeteras
+  './assets/icons/finanzas-logo.svg',
+  './assets/icons/finanzas-mark.svg',
+  './assets/icons/mercado-pago.svg',
+  './assets/icons/lemon-cash.svg',
+  './assets/icons/cocos.svg',
+  './assets/icons/uala.svg',
+  './assets/icons/astropay.svg',
+  './assets/icons/naranja-x.svg',
+  './assets/icons/claro-pay.svg',
+  // Módulos JS
+  './src/app.js',
+  './src/domain/accountsConfig.js',
+  './src/domain/distribution.js',
+  './src/domain/ledger.js',
+  './src/domain/validators.js',
+  './src/state/store.js',
+  './src/storage/backup.js',
+  './src/storage/localStore.js',
+  './src/storage/migration.js',
+  './src/storage/schema.js',
+  './src/ui/accountsView.js',
+  './src/ui/formatters.js',
+  './src/ui/historyView.js',
+  './src/ui/homeView.js',
+  './src/ui/icons.js',
+  './src/ui/navigation.js',
+  './src/ui/walletIcons.js',
+  './src/ui/gestures.js',
 ];
 
-// Instalación del Service Worker
-self.addEventListener('install', function(event) {
+// ─── INSTALL: precaché de todos los recursos locales ───────────────────────
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(function(cache) {
-        console.log('Cache abierto');
-        // Usamos un enfoque más robusto para que si falla un recurso externo no se rompa todo
-        return Promise.allSettled(
-          urlsToCache.map(url => cache.add(url))
-        ).then(results => {
-          const failed = results.filter(r => r.status === 'rejected');
-          if (failed.length > 0) {
-            console.warn('Algunos archivos no se pudieron cachear:', failed);
-          }
-          return self.skipWaiting();
-        });
-      })
-      .catch(function(error) {
-        console.error('Error crítico en instalación:', error);
-      })
-  );
-});
-
-// Activación del Service Worker
-self.addEventListener('activate', function(event) {
-  event.waitUntil(
-    caches.keys().then(function(cacheNames) {
-      return Promise.all(
-        cacheNames.map(function(cacheName) {
-          if (cacheName !== CACHE_NAME) {
-            console.log('Eliminando cache antigua:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
+    caches.open(CACHE_NAME).then((cache) => {
+      // addAll falla en bloque si un recurso falla; usamos Promise.allSettled
+      // para tolerar errores sin romper la instalación.
+      return Promise.allSettled(
+        PRECACHE_URLS.map((url) =>
+          cache.add(url).catch((err) => {
+            console.warn(`[SW] No se pudo precargar: ${url}`, err);
+          })
+        )
       );
-    }).then(() => self.clients.claim())
+    }).then(() => self.skipWaiting())
   );
 });
 
-// Intercepción de solicitudes
-self.addEventListener('fetch', function(event) {
-  // Solo interceptar peticiones GET
-  if (event.request.method !== 'GET') return;
+// ─── ACTIVATE: eliminar cachés obsoletos ──────────────────────────────────
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) =>
+      Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => {
+            console.log(`[SW] Eliminando caché obsoleto: ${name}`);
+            return caches.delete(name);
+          })
+      )
+    ).then(() => self.clients.claim())
+  );
+});
 
-  event.respondWith(
-    caches.match(event.request)
-      .then(function(response) {
-        if (response) {
+// ─── FETCH: estrategia híbrida ─────────────────────────────────────────────
+self.addEventListener('fetch', (event) => {
+  // Solo interceptar GET; ignorar chrome-extension, etc.
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Requests de navegación: Network-first → caché → offline fallback
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
           return response;
-        }
-        
-        return fetch(event.request).then(function(response) {
-          // Si la respuesta es válida, cachearla para el futuro
-          if (response && response.status === 200 && response.type === 'basic') {
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME).then(function(cache) {
-              cache.put(event.request, responseToCache);
-            });
+        })
+        .catch(() =>
+          caches.match('./index.html').then(
+            (cached) => cached || new Response('Offline', { status: 503 })
+          )
+        )
+    );
+    return;
+  }
+
+  // Assets locales (misma origin): Cache-first → network → cache-then-store
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
         }).catch(() => {
-          // Si falla internet, intentar devolver el index.html
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
+          // Para SVG/CSS/JS que no estaban en caché y no hay red: respuesta vacía controlada
+          return new Response('', { status: 503 });
         });
       })
+    );
+    return;
+  }
+
+  // Recursos externos (CDN, etc.): Network-first; si falla, caché; si no hay, omitir.
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
   );
 });
