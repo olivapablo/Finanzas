@@ -2,7 +2,9 @@ import { ACCOUNTS_CONFIG } from '../domain/accountsConfig.js';
 import { computeCurrencySummary, registerAdjustment } from '../domain/ledger.js';
 import { toCents } from '../domain/validators.js';
 import { exportBackupJson, parseAndValidateBackup } from '../storage/backup.js';
-import { LEGACY_STORAGE_KEY } from '../storage/schema.js';
+import { createEmptyState, LEGACY_STORAGE_KEY } from '../storage/schema.js';
+import { enhanceDatePickers } from './customDatePicker.js';
+import { enhanceSelects } from './customSelect.js';
 import { formatDateShort, formatHeroMoneyHtml, formatMoneyCents } from './formatters.js';
 import { iconSvg } from './icons.js';
 import { getWalletIconPath } from './walletIcons.js';
@@ -145,6 +147,8 @@ export function createHistoryView(store) {
   let filterAccount = 'all';
   let showAdjustmentForm = false;
   let showGoalForm       = false;
+  let contributingGoalId = null;
+  let confirmResetApp    = false;
   let statusMessage = null;
   let statusKind    = 'emerald';
 
@@ -318,15 +322,26 @@ export function createHistoryView(store) {
                         <button type="button" class="chip-btn" data-delete-goal="${g.id}">Eliminar</button>
                       </div>
                     </div>
+                    ${contributingGoalId === g.id
+                      ? `<form class="form-grid" data-contribute-form="${g.id}"
+                          style="margin-top:0.75rem;padding:0.85rem;border-radius:var(--radius-md);background:var(--raised);border:1px solid var(--border-subtle);">
+                          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
+                            <input type="number" step="0.01" min="0.01" inputmode="decimal" class="field-input tabular"
+                              data-contribute-input="${g.id}" placeholder="Monto a aportar (${activeCurrency})" required style="flex:1;min-width:150px;" />
+                            <button type="submit" class="btn btn-emerald" style="min-height:42px;padding:0.45rem 1rem;">Sumar</button>
+                            <button type="button" class="chip-btn" data-cancel-contribute>Cancelar</button>
+                          </div>
+                        </form>`
+                      : ''}
                   </div>
                 `;
               }).join('')}
         </section>
 
-        <!-- Respaldo JSON local -->
+        <!-- Respaldo JSON local y restablecimiento -->
         <section class="glass-panel" aria-label="Respaldo local JSON">
           <div class="editorial-header">
-            <h2 class="editorial-title">Respaldo y datos locales</h2>
+            <h2 class="editorial-title">Respaldo y ajustes locales</h2>
             <span class="chip chip-emerald">100% Local</span>
           </div>
           <p style="font-size:0.84rem;color:var(--text-muted);margin:0.75rem 0 1.1rem;">
@@ -338,7 +353,20 @@ export function createHistoryView(store) {
               Importar respaldo JSON
               <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
             </label>
+            <button type="button" class="btn btn-ghost" id="requestResetAppBtn" style="color:#FDA4AF;border-color:rgba(244,63,94,0.28);">
+              Restablecer aplicación
+            </button>
           </div>
+          ${confirmResetApp
+            ? `<div class="notice notice-danger" role="alert" style="margin-top:0.95rem;">
+                <strong>¿Restablecer Finanzas 2.0 a $0?</strong>
+                <span>Se limpiarán los ingresos, gastos, ajustes y objetivos actuales de la app en este dispositivo (tu clave heredada <code>financialDataV4</code> no se elimina). Te recomendamos exportar un respaldo JSON antes.</span>
+                <div class="decision-actions">
+                  <button type="button" class="btn btn-surface" id="confirmResetAppBtn" style="background:rgba(244,63,94,0.18);border-color:rgba(244,63,94,0.45);color:#FECDD3;min-height:40px;">Sí, restablecer ahora</button>
+                  <button type="button" class="chip-btn" id="cancelResetAppBtn">Cancelar</button>
+                </div>
+              </div>`
+            : ''}
           ${state.legacyArchive
             ? `<p style="font-size:0.76rem;color:var(--text-subtle);margin-top:0.9rem;">
                 Archivo legado de <code>financialDataV4</code> preservado de forma segura en solo lectura.
@@ -350,6 +378,8 @@ export function createHistoryView(store) {
     `;
 
     bindEvents(container, state, activeCurrency);
+    enhanceSelects(container);
+    enhanceDatePickers(container);
   }
 
   function bindEvents(container, state, activeCurrency) {
@@ -447,21 +477,60 @@ export function createHistoryView(store) {
 
     for (const addBtn of container.querySelectorAll('[data-add-goal]')) {
       addBtn.addEventListener('click', () => {
-        const raw = globalThis.prompt(`Monto a aportar al objetivo (${activeCurrency}):`);
-        if (raw === null) return;
-        const val = Number(raw);
+        const gid = addBtn.dataset.addGoal;
+        contributingGoalId = contributingGoalId === gid ? null : gid;
+        render(store.getSnapshot());
+        container.querySelector(`[data-contribute-input="${gid}"]`)?.focus();
+      });
+    }
+
+    container.querySelector('[data-cancel-contribute]')?.addEventListener('click', () => {
+      contributingGoalId = null;
+      render(store.getSnapshot());
+    });
+
+    for (const form of container.querySelectorAll('[data-contribute-form]')) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const gid = form.dataset.contributeForm;
+        const val = Number(form.querySelector(`[data-contribute-input="${gid}"]`)?.value);
         if (!Number.isFinite(val) || val <= 0) return;
         const addCents = toCents(val);
         const bucket   = state.currencies[activeCurrency];
         const nextGoals = bucket.goals.map((g) =>
-          g.id === addBtn.dataset.addGoal ? { ...g, currentCents: g.currentCents + addCents } : g
+          g.id === gid ? { ...g, currentCents: g.currentCents + addCents } : g
         );
+        contributingGoalId = null;
+        statusKind = 'emerald';
+        statusMessage = `Aporte de ${formatMoneyCents(addCents, activeCurrency)} sumado al objetivo.`;
         store.updateState({
           ...state,
           currencies: { ...state.currencies, [activeCurrency]: { ...bucket, goals: nextGoals } },
         });
       });
     }
+
+    container.querySelector('#requestResetAppBtn')?.addEventListener('click', () => {
+      confirmResetApp = !confirmResetApp;
+      render(store.getSnapshot());
+    });
+
+    container.querySelector('#cancelResetAppBtn')?.addEventListener('click', () => {
+      confirmResetApp = false;
+      render(store.getSnapshot());
+    });
+
+    container.querySelector('#confirmResetAppBtn')?.addEventListener('click', () => {
+      confirmResetApp = false;
+      showGoalForm = false;
+      contributingGoalId = null;
+      showAdjustmentForm = false;
+      filterType = 'all';
+      filterAccount = 'all';
+      statusKind = 'emerald';
+      statusMessage = 'Aplicación restablecida a $0 correctamente.';
+      store.updateState(createEmptyState());
+    });
 
     for (const delBtn of container.querySelectorAll('[data-delete-goal]')) {
       delBtn.addEventListener('click', () => {

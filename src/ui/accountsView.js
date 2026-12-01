@@ -1,6 +1,8 @@
 import { ACCOUNTS_CONFIG } from '../domain/accountsConfig.js';
 import { computeCurrencySummary, registerExpense } from '../domain/ledger.js';
 import { toCents } from '../domain/validators.js';
+import { enhanceDatePickers } from './customDatePicker.js';
+import { enhanceSelects } from './customSelect.js';
 import { formatDateShort, formatHeroMoneyHtml, formatMoneyCents } from './formatters.js';
 import { iconSvg } from './icons.js';
 import { getWalletIconPath } from './walletIcons.js';
@@ -323,6 +325,9 @@ export function createAccountsView(store) {
         render(store.getSnapshot());
       }
     });
+
+    enhanceSelects(container);
+    enhanceDatePickers(container);
   }
 
   return { render };

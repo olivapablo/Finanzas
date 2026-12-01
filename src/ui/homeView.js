@@ -2,9 +2,15 @@ import { ACCOUNTS_CONFIG } from '../domain/accountsConfig.js';
 import { calculateDistribution } from '../domain/distribution.js';
 import { computeCurrencySummary, registerExpense, registerIncome } from '../domain/ledger.js';
 import { toCents } from '../domain/validators.js';
+import { enhanceDatePickers } from './customDatePicker.js';
+import { enhanceSelects } from './customSelect.js';
 import { formatDateShort, formatHeroMoneyHtml, formatMoneyCents } from './formatters.js';
 import { iconSvg } from './icons.js';
 import { getWalletIconPath } from './walletIcons.js';
+
+const ACCOUNT_PURPOSE_MAP = Object.freeze(
+  Object.fromEntries(ACCOUNTS_CONFIG.map((acc) => [acc.id, acc.purpose]))
+);
 
 const MOVEMENT_LABELS = Object.freeze({
   income:     'Ingreso',
@@ -174,14 +180,20 @@ export function createHomeView(store) {
     return `
       ${preview
         ? `<ul class="dist-preview-list">
-            ${preview.breakdown.map((item) => `
+            ${preview.breakdown.map((item) => {
+              const purpose = ACCOUNT_PURPOSE_MAP[item.accountId] || '';
+              return `
               <li class="dist-preview-row ${item.accountId === 'naranja_x' ? 'is-vault' : ''}">
-                <span style="display:flex;align-items:center;gap:0.55rem;">
-                  <img src="${getWalletIconPath(item.accountId)}" alt="" width="20" height="20" style="display:block;" />
-                  <span>${item.name} <span style="color:var(--text-subtle);font-size:0.78rem;">(${item.percentageLabel})</span></span>
+                <span style="display:flex;align-items:center;gap:0.65rem;">
+                  <img src="${getWalletIconPath(item.accountId)}" alt="" width="22" height="22" style="display:block;flex-shrink:0;" />
+                  <span style="display:flex;flex-direction:column;gap:0.1rem;">
+                    <span>${item.name} <span style="color:var(--text-subtle);font-size:0.78rem;">(${item.percentageLabel})</span></span>
+                    ${purpose ? `<span style="color:var(--text-muted);font-size:0.75rem;line-height:1.25;">${escapeHtml(purpose)}</span>` : ''}
+                  </span>
                 </span>
                 <strong class="tabular">${formatMoneyCents(item.amountCents, currency)}</strong>
-              </li>`).join('')}
+              </li>`;
+            }).join('')}
           </ul>`
         : ''}
 
@@ -550,6 +562,9 @@ export function createHomeView(store) {
         }
       });
     }
+
+    enhanceSelects(container);
+    enhanceDatePickers(container);
   }
 
   return { render };

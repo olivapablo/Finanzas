@@ -7,6 +7,7 @@ export function initNavigation(store) {
   const currencyButtons = Array.from(document.querySelectorAll('[data-currency]'));
   const viewSections = Array.from(document.querySelectorAll('[data-view-section]'));
   const appMain = document.getElementById('appMain');
+  let lastView = store.getSnapshot().activeView;
   let lastCurrency = store.getSnapshot().activeCurrency;
 
   for (const btn of navButtons) {
@@ -35,6 +36,11 @@ export function initNavigation(store) {
 
     for (const section of viewSections) {
       section.hidden = section.dataset.viewSection !== activeView;
+    }
+
+    if (activeView !== lastView) {
+      lastView = activeView;
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     for (const btn of currencyButtons) {
